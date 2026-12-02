@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="272" viewBox="0 0 640 272" fill="none">
+<defs><radialGradient id="bg"><stop stop-color="#3b3124"/><stop offset="1" stop-color="#101c29"/></radialGradient><pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" stroke="#e6bf82" stroke-opacity=".095"/></pattern></defs>
+<path d="M0 0h640v272H0z" fill="url(#bg)"/><path d="M0 0h640v272H0z" fill="url(#grid)"/>
+<path d="M91 96V57h39m419 39V57h-39M91 176v39h39m419-39v39h-39" stroke="#e6bf82" stroke-opacity=".35" stroke-width="1.4"/>
+<path d="M63 130v12m-6-6h12m510-6v12m-6-6h12" stroke="#e6bf82" stroke-opacity=".57"/>
+<g fill="#3b3124" fill-opacity=".28" stroke="#e6bf82" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="m204 142 116-42 116 42-116 42z"/><path d="m204 110 116-42 116 42-116 42zm0 64 116 42 116-42m-232-32v32m232-32v32m-116 10v32"/><path d="m278 110 42-15 42 15-42 15z"/></g></svg>

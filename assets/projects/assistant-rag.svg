@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="272" viewBox="0 0 640 272" fill="none">
+<defs><radialGradient id="bg"><stop stop-color="#173b4a"/><stop offset="1" stop-color="#101c29"/></radialGradient><pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" stroke="#8dd8ee" stroke-opacity=".095"/></pattern></defs>
+<path d="M0 0h640v272H0z" fill="url(#bg)"/><path d="M0 0h640v272H0z" fill="url(#grid)"/>
+<path d="M91 96V57h39m419 39V57h-39M91 176v39h39m419-39v39h-39" stroke="#8dd8ee" stroke-opacity=".35" stroke-width="1.4"/>
+<path d="M63 130v12m-6-6h12m510-6v12m-6-6h12" stroke="#8dd8ee" stroke-opacity=".57"/>
+<g fill="#173b4a" fill-opacity=".28" stroke="#8dd8ee" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M185 93h63l20 20v69h-83zm63 0v22h20m-67 13h43m-43 15h43m-43 15h34M268 137h27m47 0h28m-59-12h14v24h-14z"/><path d="M371 91h84v76h-38l-28 16v-16h-18zm15 17h53m-53 16h53m-53 17h37"/><ellipse cx="319" cy="70" rx="37" ry="15"/><path d="M282 70v28c0 18 74 18 74 0V70m-74 13c0 18 74 18 74 0m-37 29v13"/></g></svg>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="272" viewBox="0 0 640 272" fill="none">
+<defs><radialGradient id="bg"><stop stop-color="#35402d"/><stop offset="1" stop-color="#101c29"/></radialGradient><pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" stroke="#a8d389" stroke-opacity=".095"/></pattern></defs>
+<path d="M0 0h640v272H0z" fill="url(#bg)"/><path d="M0 0h640v272H0z" fill="url(#grid)"/>
+<path d="M91 96V57h39m419 39V57h-39M91 176v39h39m419-39v39h-39" stroke="#a8d389" stroke-opacity=".35" stroke-width="1.4"/>
+<path d="M63 130v12m-6-6h12m510-6v12m-6-6h12" stroke="#a8d389" stroke-opacity=".57"/>
+<g fill="#35402d" fill-opacity=".28" stroke="#a8d389" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M169 159c36-64 75-25 104-73s94-49 124-12 44 24 74 20m-297 91c62-74 91-25 125-75s93-38 119-8 43 26 56 24m-280 82c52-62 91-22 130-72s73-20 104 0 35 21 54 18m-254 58c52-50 96-20 119-67s61 16 93 29 27 13 39 13"/><circle cx="338" cy="129" r="25"/><circle cx="338" cy="129" r="9"/><path d="M338 96v13m0 40v13m-33-33h13m40 0h13"/></g></svg>
