@@ -8,7 +8,7 @@
     let element = parent.querySelector(':scope > .loiret-demo-link');
     if (!element) {
       element = document.createElement('a');
-      element.href = new URL('sdis-loiret-demo/', document.baseURI);
+      element.href = new URL('sdis-loiret-demo/#/projects', document.baseURI);
       element.target = '_blank';
       element.rel = 'noopener noreferrer';
       element.className = 'button primary loiret-demo-link';

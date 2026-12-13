@@ -1,0 +1,312 @@
+<div class="page-head">
+  <div>@if (project()) { <p class="crumb">{{project()?.title}}</p> }<h1>{{title}}</h1></div>
+  @if (section === 'dashboard' && write()) { <button class="primary" [disabled]="busy()" (click)="launch('AUDIT')">Lancer un audit</button> }
+</div>
+@if (error()) { <p class="error" role="alert">{{error()}}</p> }
+@if (feedback()) { <p class="notice" role="status">{{feedback()}}</p> }
+@if (loading()) { <p role="status">Chargement…</p> }
+@if (!loading()) {
+  @switch (section) {
+  @case ('projects') {
+    <div class="grid">
+      @for (p of projects(); track p.id) {
+        <a class="card project-card" [routerLink]="['/projects',p.id,'dashboard']">
+          <span class="icon-tile" aria-hidden="true">▥</span><h2>{{p.title}}</h2><p>{{p.slug}}</p><span class="pill">{{p.role}}</span>
+        </a>
+      } @empty { <p>Aucun projet accessible.</p> }
+    </div>
+    @if (account()?.admin) {
+      <form class="card form" (ngSubmit)="createProject()"><h2>Nouveau projet</h2>
+        <label>Titre<input name="title" required [(ngModel)]="model.title"></label>
+        <label>Identifiant<input name="slug" required pattern="[a-z0-9][a-z0-9-]{1,39}" [(ngModel)]="model.slug"></label>
+        <button class="primary" [disabled]="busy()">Créer le projet</button>
+      </form>
+    }
+  }
+  @case ('dashboard') {
+    @if (context(); as d) {
+      <div class="kpis">
+        <article class="card kpi"><span>Livrables vérifiés</span><strong>{{d['deliverables'].verified}}<small> / {{d['deliverables'].total}}</small></strong></article>
+        <article class="card kpi"><span>Tickets ouverts</span><strong>{{d['open_issues'] ?? '—'}}</strong><a [routerLink]="[prefix,'github']">{{d['closed_issues'] ?? '—'}} clôturés</a></article>
+        <article class="card kpi"><span>PR bloquées</span><strong>{{d['blocked_prs'] ?? '—'}}</strong><a [routerLink]="[prefix,'github']">Voir le snapshot</a></article>
+        <article class="card kpi"><span>Décisions à valider</span><strong>{{d['pending_decisions'] ?? '—'}}</strong>@if (pm()) { <a [routerLink]="[prefix,'decisions']">Ouvrir la file</a> }</article>
+      </div>
+      @if (d['stale']) { <p class="notice">Le dernier snapshot GitHub est périmé.</p> }
+      <div class="split">
+        <section class="card"><h2>Livrables HETIC</h2><div class="table-wrap"><table>
+          <thead><tr><th>Livrable</th><th>Statut</th></tr></thead><tbody>
+          @for (x of d['deliverables'].items; track x.id) {
+            <tr><td><strong>{{x.title}}</strong><small>{{x.expected_path}}</small></td>
+            <td><span class="pill" [attr.data-state]="x.status">{{label(x.status)}}</span></td></tr>
+          } @empty { <tr><td colspan="2">Aucun livrable.</td></tr> }
+          </tbody></table></div></section>
+        <section class="card"><h2>Activité récente</h2>
+          <div class="actions"><label>Du<input type="date" [(ngModel)]="model.from"></label><label>Au<input type="date" [(ngModel)]="model.to"></label>
+            <button type="button" (click)="perform(load.bind(this))">Filtrer</button></div>
+          @for (x of d['activity']; track x.id) {
+            <div class="line"><strong>{{x.workflow}}</strong><span class="pill" [attr.data-state]="x.status">{{label(x.status)}}</span></div>
+          } @empty { <p class="muted">Lancez un audit pour afficher les premières exécutions.</p> }
+        </section>
+      </div>
+    }
+  }
+  @case ('agents') {
+    <div class="grid">
+    @for (row of rows(); track row.id) {
+      <article class="card"><span class="icon-tile">{{row.code}}</span><h2>{{row.name}}</h2><p>{{row['description']}}</p>
+        <div class="line"><span>Profil {{row['model_profile']}}</span><span class="pill">v{{row['version']}}</span></div>
+        @if (pm()) { <button type="button" (click)="detail.set(row)">Configurer</button> }
+      </article>
+    }
+    </div>
+    @if (detail(); as agent) {
+      <form class="card form" (ngSubmit)="mutation('/agents/' + agent.code + '/configs',{prompt:model.prompt,timeout_s:model.timeout,tools:['read_project']},'Configuration versionnée.')">
+        <h2>Configuration {{agent.code}}</h2><label>Consigne<textarea name="prompt" required [(ngModel)]="model.prompt"></textarea></label>
+        <label>Délai (secondes)<input name="timeout" type="number" min="1" max="180" [(ngModel)]="model.timeout"></label>
+        <button [disabled]="busy()">Enregistrer une version</button>
+      </form>
+    }
+  }
+  @case ('missions') {
+    @if (write()) {
+      <form class="card form" (ngSubmit)="launch()">
+        <h2>Nouvelle mission</h2>
+        <div class="actions"><label>Workflow<select name="workflow" [(ngModel)]="model.workflow">
+          @for (x of aux(); track x.id) { <option [value]="x.code">{{x['reference']}} · {{x.title}}</option> }
+        </select></label><label>Priorité<select name="priority" [(ngModel)]="model.priority"><option>P0</option><option>P1</option><option>P2</option></select></label></div>
+        <label>Objectif<input name="objective" required [(ngModel)]="model.objective"></label>
+        @if (model.workflow === 'RAG') { <label>Question<input name="question" [(ngModel)]="model.question"></label> }
+        <button class="primary" [disabled]="busy()">Lancer la mission</button>
+      </form>
+    }
+    <section class="card"><h2>Historique</h2>
+      <label>Statut<select [(ngModel)]="model.filter" (change)="perform(load.bind(this))"><option value="">Tous</option>
+        @for (s of ['queued','running','waiting','succeeded','failed','cancelled']; track s) { <option [value]="s">{{label(s)}}</option> }
+      </select></label>
+      @for (row of rows(); track row.id) {
+        <div class="line"><button class="link-button" (click)="openRun(row['run_id'])">{{row['objective']}}</button>
+          <span class="pill" [attr.data-state]="row.status">{{label(row.status)}}</span></div>
+      } @empty { <p>Aucune mission pour ce filtre.</p> }
+    </section>
+  }
+  @case ('workflows') {
+    <div class="grid">@for (row of rows(); track row.id) {
+      <article class="card"><span class="icon-tile">{{row['reference']}}</span><h2>{{row.title}}</h2>
+        <p>{{row['nodes'].join(' · ')}}</p>
+        <div class="actions"><button (click)="result.set(row)">Voir les dépendances</button>
+         @if (write()) { <button [disabled]="busy()" (click)="launch(row.code)">Exécuter</button> }</div>
+      </article>
+    }</div>
+    @if (result(); as flow) { <section class="card"><h2>{{flow.title}} · v{{flow['version']}}</h2><div class="chips">
+      @for (edge of flow['edges']; track edge.join('/')) { <span class="pill">{{edge[0]}} → {{edge[1]}}</span> }
+    </div></section> }
+  }
+  @case ('rag') {
+    <div class="split">
+      <section class="card"><h2>Poser une question</h2><form class="form plain" (ngSubmit)="query()">
+        <label>Question<textarea name="question" required placeholder="Quels sont les livrables HETIC ?" [(ngModel)]="model.question"></textarea></label>
+        <label>Version documentaire<select name="doc" [(ngModel)]="model.document"><option value="">Versions actives</option>
+          @for (doc of docs(); track doc.id) { @for (v of doc['versions']; track v.id) { <option [value]="v.id">{{doc.title}} · v{{v.version}}</option> } }
+        </select></label>
+        <button class="primary" [disabled]="busy()">Rechercher</button>
+      </form>
+      @if (result(); as answer) {
+        <h3>{{answer['abstained'] ? 'Abstention' : 'Réponse sourcée'}}</h3><p>{{answer['answer']}}</p>
+        @for (c of answer['citations']; track c.chunk_id) {
+          <details class="proof"><summary>{{c.title}} · v{{c.version}} · {{c.page ? 'p. ' + c.page : 'lignes ' + c.start_line + '–' + c.end_line}}</summary>
+          <p>{{c.passage}}</p><code>{{c.sha256}}</code><p>Score {{c.score | number:'1.2-2'}}</p></details>
+        }
+      }</section>
+      <section class="card"><h2>Documents</h2><p class="muted">Markdown, TXT et CSV synthétiques. Les fichiers restent dans cet onglet.</p>
+        @if (write()) { <form class="form plain" (ngSubmit)="upload()">
+          <label>Titre<input name="title" [(ngModel)]="model.title"></label>
+          <label>Fichier<input type="file" accept=".md,.txt,.csv" (change)="chooseFile($event)"></label>
+          <label>Classification<select name="classification" [(ngModel)]="model.classification"><option value="internal">Interne</option><option value="public">Public</option>@if(pm()) { <option value="restricted">Restreint</option> }</select></label>
+          <button [disabled]="busy()">Importer</button></form>
+        }
+        @for (doc of docs(); track doc.id) {
+          <details class="proof"><summary>{{doc.title}} · v{{doc['version']}}</summary>
+            @for (v of doc['versions']; track v.id) { <p>v{{v.version}} · <code>{{v.sha256}}</code></p> }
+            @if (write()) { <button (click)="upload(doc.id)" [disabled]="!file || busy()">Importer le fichier sélectionné en nouvelle version</button> }
+          </details>
+        } @empty { <p>Aucun document indexé.</p> }
+      </section>
+    </div>
+  }
+  @case ('github') {
+    <section class="card"><h2>Snapshots du dépôt</h2><div class="actions">
+      <label>Dépôt<select [(ngModel)]="model.repository" (change)="perform(loadSnapshots.bind(this))">
+        @for (repo of repos(); track repo.id) { <option [value]="repo.id">{{repo['owner']}}/{{repo.name}} · {{repo['mode']}}</option> }
+      </select></label>
+      <label>Snapshot<select [(ngModel)]="model.snapshot" (change)="perform(loadSnapshot.bind(this))">
+        @for (snap of snapshots(); track snap.id) { <option [value]="snap.id">{{snap['main_sha'].slice(0,12)}} · {{snap['completeness']}}</option> }
+      </select></label>
+      @if (pm() && model.repository) { <button [disabled]="busy()" (click)="syncRepo()">Synchroniser</button> }
+    </div></section>
+    <div class="split">
+      <section class="card"><h2>Pull requests</h2>
+        @for (pr of prs(); track pr.id) {
+          <div class="line"><button class="link-button" (click)="showPr(pr['number'])">#{{pr['number']}} {{pr.title}}</button>
+            <span class="pill" [attr.data-state]="pr['mergeable_state']">{{label(pr['mergeable_state'])}}</span></div>
+        } @empty { <p>Aucune PR disponible.</p> }
+        @if (detail(); as pr) { @if (pr['head_sha']) {
+          <h3>PR #{{pr['number']}}</h3>
+          @if (pr['stale']) { <p class="notice">Snapshot périmé.</p> }
+          <p>Head <code>{{pr['head_sha']}}</code></p><p>Base <code>{{pr['base_sha']}}</code></p>
+          <pre>{{pr['diff'] || 'Diff indisponible'}}</pre>
+          <details><summary>Checks et revues</summary><pre>{{pr['checks'] | json}}</pre><pre>{{pr['reviews'] | json}}</pre></details>
+          @if (write() && !pr['stale']) {
+            <label>Commentaire simulé<textarea [(ngModel)]="model.body"></textarea></label>
+            <button [disabled]="busy()" (click)="proposal(pr)">Proposer le commentaire</button>
+          }
+        } }
+      </section>
+      <section class="card"><h2>Tickets et branches</h2>
+        @for (x of rows(); track x.id) { <div class="line">#{{x['number']}} {{x.title}} <small>{{x['state']}}</small></div> }
+        @for (b of aux(); track b.id) { <p><strong>{{b.name}}</strong> <code>{{b['sha']}}</code></p> }
+        <details><summary>Commits</summary>@for (c of drafts(); track c.id) { <p><code>{{c['sha']}}</code> {{c['message']}}</p> }</details>
+      </section>
+    </div>
+  }
+  @case ('quality') {
+    <section class="card form"><h2>Contrôler un dataset</h2>
+      <label>Dataset<select [(ngModel)]="model.dataset">@for (d of rows(); track d.id) { <option [value]="d.id">{{d.title}}</option> }</select></label>
+      @if (write()) { <button class="primary" [disabled]="busy() || !model.dataset" (click)="quality()">Exécuter les règles</button> }
+    </section>
+    @if (result(); as q) {
+      <section class="card"><h2>Résultats · {{label(q.status)}}</h2>
+        @if (q['profile']; as p) { <p>{{p.rows}} lignes · {{p.spatial_scope}} · SHA <code>{{p.sha256}}</code></p> }
+        @for (rule of q['results']; track rule.id) {
+          <details class="proof"><summary>{{rule.rule}} · {{label(rule.status)}} · {{rule.count}} anomalie(s)</summary>
+          <pre>{{rule | json}}</pre></details>
+        }
+      </section>
+    }
+    <div class="split">
+      @if (write()) { <form class="card form" (ngSubmit)="upload(undefined,true)"><h2>Importer un CSV</h2>
+        <label>Fichier<input type="file" accept=".csv" (change)="chooseFile($event)"></label><button [disabled]="busy()">Importer le dataset</button>
+      </form> }
+      <section class="card"><h2>Règles versionnées</h2>
+        @for (row of rules(); track row.id) { <div class="line">{{row.code}} <span class="pill">v{{row['version']}}</span></div> }
+        @if (pm()) {
+          <form class="form plain" (ngSubmit)="mutation('/quality/rules',{code:model.ruleCode,rule_type:model.ruleType,params:{columns:[model.ruleColumn]}},'Règle enregistrée.')">
+            <label>Code<input name="code" required [(ngModel)]="model.ruleCode"></label>
+            <label>Type<select name="type" [(ngModel)]="model.ruleType"><option value="required">Non vide</option><option value="unique">Unique</option><option value="date">Date</option><option value="nonnegative">Positive ou nulle</option></select></label>
+            <label>Colonne<input name="column" required [(ngModel)]="model.ruleColumn"></label><button [disabled]="busy()">Créer une règle</button>
+          </form>
+        }
+      </section>
+    </div>
+  }
+  @case ('decisions') {
+    <div class="stack">@for (row of rows(); track row.id) {
+      <article class="card"><div class="line"><h2>{{row['spec'].repository}} #{{row['spec'].target}}</h2>
+        <span class="pill" [attr.data-state]="row.status">{{label(row.status)}}</span></div>
+        <p>Action : {{row['spec'].kind}} · Expiration {{row['expires_at'] | date:'short'}}</p>
+        <blockquote>{{row['spec'].body}}</blockquote>
+        <details class="proof"><summary>Cible, preuves et empreinte</summary>
+          <p>Head <code>{{row['spec'].head_sha}}</code></p><p>Base <code>{{row['spec'].base_sha}}</code></p>
+          <p>Empreinte <code>{{row['action_hash']}}</code></p><p>Politique {{row['spec'].policy}}</p></details>
+        @if (row.status === 'pending') {
+          <label>Motif<input [(ngModel)]="model.reason" required></label>
+          <div class="actions"><button class="primary" [disabled]="!model.reason || busy()" (click)="decision(row,'approve')">Approuver</button>
+          <button [disabled]="!model.reason || busy()" (click)="decision(row,'reject')">Rejeter</button></div>
+        } @else if (row.status === 'approved') {
+          <button class="primary" [disabled]="busy()" (click)="decision(row,'execute')">Exécuter la simulation</button>
+        } @else if (row['result']) { <p>Effet simulé <code>{{row['result'].external_id}}</code></p> }
+      </article>
+    } @empty { <section class="card"><p>Aucune proposition à afficher.</p></section> }</div>
+  }
+  @case ('reports') {
+    @if (write()) {
+      <form class="card form" (ngSubmit)="makeReport()"><h2>Générer un rapport</h2>
+        <label>Mission terminée<select name="run" required [(ngModel)]="model.run"><option value="">Sélectionner</option>
+          @for (x of aux(); track x.id) { <option [value]="x['run_id']">{{x['objective']}}</option> }
+        </select></label>
+        <div class="actions"><label>Type<select name="kind" [(ngModel)]="model.reportKind"><option value="audit">Audit</option><option value="conformite">Conformité</option><option value="qualite">Qualité</option><option value="synthese">Synthèse</option></select></label>
+         <label>Format<select name="format" [(ngModel)]="model.reportFormat"><option value="pdf">PDF</option><option value="csv">CSV</option><option value="md">Markdown</option></select></label></div>
+        <button class="primary" [disabled]="busy() || !model.run">Générer</button>
+      </form>
+    }
+    <section class="card"><h2>Rapports générés</h2>@for (row of rows(); track row.id) {
+      <div class="line"><span>{{row['kind']}} · {{row['format']}}</span><span class="pill" [attr.data-state]="row.status">{{label(row.status)}}</span>
+        @if (row.status === 'ready') { <button type="button" class="link-button" (click)="downloadReport(row.id)">Télécharger {{row['format']}}</button> }</div>
+    } @empty { <p>Aucun rapport.</p> }</section>
+  }
+  @case ('notifications') {
+    <section class="card"><h2>Activité du projet</h2>@for (row of rows(); track row.id) {
+      <div class="line"><span>{{row['message']}}<small>{{row['created_at'] | date:'short'}}</small></span>
+       <button [disabled]="row['read'] || busy()" (click)="mutation('/notifications/'+row.id,{read:true},'Notification lue.','PATCH')">{{row['read'] ? 'Lue' : 'Marquer comme lue'}}</button></div>
+    } @empty { <p>Aucune notification.</p> }</section>
+  }
+  @case ('metrics') {
+    @if (context(); as m) {
+      <div class="kpis">
+        <article class="card kpi"><span>Exécutions terminées</span><strong>{{m['completed']}}</strong></article>
+        <article class="card kpi"><span>Taux de réussite</span><strong>{{m['success_rate'] === null ? '—' : (m['success_rate'] | percent)}}</strong></article>
+        <article class="card kpi"><span>Latence p95</span><strong>{{m['p95_ms'] ?? '—'}} <small>ms</small></strong><p>{{m['sample_count']}} mesures</p></article>
+        <article class="card kpi"><span>Coût API simulé</span><strong>0 €</strong><p>Usage en tokens indisponible</p></article>
+      </div>
+    }
+    <div class="split">
+      <section class="card"><h2>Traces</h2>
+        @for (x of aux(); track x.id) { <div class="line"><button class="link-button" (click)="openRun(x['run_id'])">{{x['objective']}}</button></div> }
+        @if (trace(); as t) { <pre>{{t | json}}</pre> }
+      </section>
+      @if (pm()) { <form class="card form" (ngSubmit)="evaluate()"><h2>Évaluation RAG</h2>
+        <label>Jeu de référence<select name="gold" required [(ngModel)]="model.gold"><option value="">Sélectionner</option>
+          @for (row of rows(); track row.id) { <option [value]="row.id">{{row.name}} · v{{row['version']}}</option> }
+        </select></label><button class="primary" [disabled]="busy() || !model.gold">Évaluer</button>
+        @if (result(); as e) { <p>Recall@5 {{e['recall_at_5'] | percent}} · MRR {{e['mrr'] | number:'1.2-2'}}</p>
+        <p>Abstention {{e['abstention_accuracy'] | percent}}</p><details><summary>Résultats par cas</summary><pre>{{e['cases'] | json}}</pre></details> }
+      </form> }
+    </div>
+  }
+  @case ('settings') {
+    <section class="card"><h2>Mode et budget</h2><p>Simulation dans cet onglet. Les planifications sont des réglages de démonstration. Budget API 0 €.</p></section>
+    <div class="split"><form class="card form" (ngSubmit)="mutation('/schedules',{workflow:'AUDIT',interval_min:model.interval},'Planification créée et désactivée.')">
+      <h2>Planifier un audit</h2>
+      <label>Intervalle en minutes<input name="interval" type="number" min="15" max="10080" [(ngModel)]="model.interval"></label>
+      <button [disabled]="busy()">Créer la planification</button></form>
+      <section class="card"><h2>Planifications</h2><label class="checkbox"><input type="checkbox" [(ngModel)]="model.consent"> J’autorise les exécutions en lecture seule</label>
+      @for (row of rows(); track row.id) { <div class="line">{{row['workflow']}} · {{row['interval_min']}} min
+        <button [disabled]="busy() || !row['enabled'] && !model.consent"
+          (click)="mutation('/schedules/'+row.id,{enabled:!row['enabled'], approval_scope:row['enabled'] ? null : {read_only:true}},'Planification mise à jour.','PATCH')">{{row['enabled'] ? 'Désactiver' : 'Activer'}}</button></div>
+      } @empty { <p>Aucune planification.</p> }</section>
+    </div>
+  }
+  @case ('admin') {
+    <div class="split">
+      <form class="card form" (ngSubmit)="newUser()"><h2>Créer un compte fictif</h2>
+        <label>Nom<input name="name" required [(ngModel)]="model.name"></label>
+        <label>E-mail<input name="email" type="email" placeholder="personne@demo.test" required [(ngModel)]="model.email"></label>
+        <button class="primary" [disabled]="busy()">Créer le compte</button>
+      </form>
+      <form class="card form" (ngSubmit)="member()"><h2>Attribuer un rôle</h2>
+        <label>Projet<select name="workspace" [(ngModel)]="model.project">@for (p of projects(); track p.id) { <option [value]="p.id">{{p.title}}</option> }</select></label>
+        <label>Compte<select name="member" required [(ngModel)]="model.user"><option value="">Sélectionner</option>
+          @for (u of rows(); track u.id) { <option [value]="u.id">{{u['email']}}</option> }</select></label>
+        <label>Rôle<select name="role" [(ngModel)]="model.role"><option>READER</option><option>CONTRIBUTOR</option><option>PM</option></select></label>
+        <button [disabled]="busy() || !model.user">Attribuer</button>
+      </form>
+    </div>
+    <section class="card"><h2>Comptes</h2>
+      @for (u of rows(); track u.id) { <div class="line"><span>{{u['display_name']}}<small>{{u['email']}}</small></span>
+        <button [disabled]="u['admin'] || busy()" (click)="toggleUser(u)">{{u['active'] ? 'Désactiver' : 'Activer'}}</button></div> }
+    </section>
+  }
+  }
+  @if ((section === 'missions' || section === 'workflows') && detail(); as run) {
+    <section class="card"><div class="line"><h2>Exécution {{run['workflow']}}</h2><span class="pill" [attr.data-state]="run.status">{{label(run.status)}}</span></div>
+      <p><code>{{run.id}}</code></p>
+      @if (run['error_code']) { <p class="error">{{run['error_code']}}</p> }
+      @for (step of run['steps']; track step.id) {
+        <details class="proof"><summary>{{step.node}} · {{label(step.status)}} · {{step.duration_ms}} ms</summary>
+        <p>{{step.output.summary}}</p><pre>{{step.output.evidence | json}}</pre></details>
+      }
+      @if (pm() && ['queued','running','waiting'].includes(run.status || '')) { <button [disabled]="busy()" (click)="runAction(run.id,'cancel','')">Annuler</button> }
+      @if (pm() && run['checkpoint_id'] && ['failed','cancelled'].includes(run.status || '')) { <button [disabled]="busy()" (click)="runAction(run.id,'resume',run['checkpoint_id'])">Reprendre au checkpoint</button> }
+      @if (run['result']?.priorities?.length) { <h3>Priorités</h3><ul>@for (x of run['result'].priorities; track x) { <li>{{x}}</li> }</ul> }
+    </section>
+  }
+}

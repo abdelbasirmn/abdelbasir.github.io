@@ -23,7 +23,8 @@
                 "inlineCritical": false
               },
               "fonts": false
-            }
+            },
+            "outputHashing": "all"
           }
         }
       }

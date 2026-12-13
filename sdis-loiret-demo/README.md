@@ -1,7 +1,9 @@
-# Démo portfolio · Pilotage multi-agents SDIS Loiret
+# Démo portfolio · Pilotage multi-agents SDIS Loiret V4
 
-Cette adaptation reprend l’interface et les fixtures synthétiques du ZIP V4. Elle simule le parcours dans l’onglet du visiteur. GitHub Pages sert le bundle Angular, sans backend FastAPI, exécution LangGraph, base PostgreSQL ni appel GitHub réel. Le PDF est produit à partir des résultats de la simulation.
+La racine de cette démo ouvre l’interface Angular du ZIP V4 sur `#/projects`. La navigation reprend les écrans de la V4, avec des workflows, des documents, des contrôles qualité, des décisions, des rapports, des notifications, de l’observabilité et des réglages dans un espace fictif par onglet.
 
-## Reconstruction
+GitHub Pages sert le frontend compilé. L’adaptateur `source/src/api.ts` implémente la simulation dans le navigateur, et `browser-domain.ts` contient ses calculs et les exports. Les agents et le catalogue des huit workflows proviennent du ZIP V4. Les opérations GitHub, les comptes et les points de reprise sont fictifs. L’index documentaire local accepte les fichiers Markdown, TXT et CSV. Les planifications sont des réglages de démonstration. La version Docker reste nécessaire pour exécuter FastAPI, LangGraph et PostgreSQL.
 
-Dans `source`, exécuter `npm ci --legacy-peer-deps`, puis `npm run build`. Copier `dist/pilotage/browser/index.html`, `main.js` et `styles.css`, ainsi que `dist/pilotage/3rdpartylicenses.txt`, à la racine de ce dossier. Le lien du portfolio ouvre cette racine et le logo ramène à sa section Projets.
+## Reproduire le déploiement
+
+Dans `source`, exécuter `npm ci --legacy-peer-deps`, puis `npm run build`. Copier `dist/pilotage/browser/` et le fichier de licences généré dans ce dossier. Le routage par fragment permet l’ouverture directe des écrans sur GitHub Pages.
