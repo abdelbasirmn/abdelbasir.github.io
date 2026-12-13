@@ -12,13 +12,12 @@
             "browser": "src/main.ts",
             "index": "src/index.html",
             "tsConfig": "tsconfig.json",
-            "polyfills": [
-              "zone.js"
-            ],
+            "polyfills": [],
             "styles": [
               "src/styles.css"
             ],
-            "outputPath": "dist/nova"
+            "outputPath": "dist/nova",
+            "outputHashing": "all"
           }
         },
         "serve": {

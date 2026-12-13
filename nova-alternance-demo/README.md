@@ -27,3 +27,5 @@ npm test
 npm run build
 ```
 La compilation produit dist/nova/browser/ ; déployer ces fichiers à la racine du sous-dossier nova-alternance-demo/ sur GitHub Pages, et conserver le base href relatif. Le fichier 3rdpartylicenses.txt est généré dans dist/nova/. Le dossier public/ fourni est issu du build et peut être servi directement.
+
+Correctif de publication : démarrage Angular zoneless explicite, fichiers compilés à noms versionnés pour éviter le cache.

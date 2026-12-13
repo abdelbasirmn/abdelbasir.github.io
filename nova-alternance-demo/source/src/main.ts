@@ -1,4 +1,4 @@
-import {Component,HostListener,OnInit} from '@angular/core';
+import {Component,HostListener,OnInit,provideExperimentalZonelessChangeDetection} from '@angular/core';
 import {bootstrapApplication} from '@angular/platform-browser';
 import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
@@ -45,4 +45,4 @@ class App implements OnInit {
  exportTracking(){let q=(v:string)=>'"'+v.replaceAll('"','""')+'"';this.download('nova-suivi-demo.csv','Entreprise;Poste;Statut;Prochaine action;Date\n'+this.applications.map(a=>[a.company,a.title,a.status,a.note,a.date].map(q).join(';')).join('\n'),'text/csv;charset=utf-8');}
  reset(){this.profile=structuredClone(DEFAULT_PROFILE);this.profileDraft=structuredClone(DEFAULT_PROFILE);this.skillsText=this.profile.skills.join(', ');this.favorites.clear();this.applications=[];this.tasksDone.clear();this.facts=cvFacts.map(f=>({...f,confirmed:true}));this.query='';this.family='';this.eligibility='';this.favoriteOnly=false;this.activeId='';this.draftJob='';this.draftCompany='';this.cv='';this.letter='';this.reviewed=false;this.searchDone=false;this.showImport=false;this.campaignName='Alternance Data & IA (fictive)';this.campaignDraft=this.campaignName;this.go('Aujourd’hui');this.notice='Démonstration réinitialisée.';}
 }
-bootstrapApplication(App).catch(console.error);
+bootstrapApplication(App,{providers:[provideExperimentalZonelessChangeDetection()]}).catch(console.error);
