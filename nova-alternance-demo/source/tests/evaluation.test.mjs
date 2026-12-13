@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {JOBS,DEFAULT_PROFILE} from '../src/demo-data.ts';
+import {evaluate} from '../src/evaluation.ts';
+const lookup=id=>JOBS.find(x=>x.id===id);
+let p=structuredClone(DEFAULT_PROFILE);
+assert.equal(evaluate(lookup('j1'),p).state,'compatible');
+assert.equal(evaluate(lookup('j5'),p).state,'hors_criteres');
+assert.equal(evaluate(lookup('j6'),p).state,'hors_criteres');
+assert.equal(evaluate(lookup('j3'),p).state,'a_confirmer');
+assert.equal(evaluate(lookup('j7'),p).state,'a_confirmer');
+assert.equal(evaluate(lookup('j3'),p).coverage,90);
+const original=evaluate(lookup('j1'),p).score;
+p.skills=[];assert.ok(evaluate(lookup('j1'),p).score<original);
+p.contracts=['stage'];assert.equal(evaluate(lookup('j1'),p).state,'hors_criteres');
+p=structuredClone(DEFAULT_PROFILE);p.families=['Data & BI'];assert.equal(evaluate(lookup('j1'),p).state,'hors_criteres');
+assert.ok(JOBS.every(j=>{const e=evaluate(j,DEFAULT_PROFILE);return e.score>=0&&e.score<=100&&e.coverage>=0&&e.coverage<=100}));
+console.log('10 assertions réussies : compatibilité, incompatibilités, inconnues, couverture, recalcul compétences/contrats/familles, bornes.');
