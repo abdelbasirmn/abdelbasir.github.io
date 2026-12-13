@@ -1,0 +1,6 @@
+/* Career only: keep the existing card and its original case-study link. */
+[data-project="career"] .nova-career-actions { display:grid; gap:5px; margin-top:8px; }
+[data-project="career"] .nova-career-action { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:42px; margin:0; padding:9px 10px; border:1px solid currentColor; border-radius:7px; font-size:.83rem; line-height:1.35; text-decoration:none; }
+[data-project="career"] .nova-career-primary { background:var(--primary,#176c86); color:var(--primary-text,#fff); border-color:transparent; }
+[data-project="career"] .nova-career-primary:hover { filter:brightness(1.1); }
+[data-project="career"] .nova-career-action:focus-visible { outline:2px solid var(--accent,#176c86); outline-offset:3px; }
